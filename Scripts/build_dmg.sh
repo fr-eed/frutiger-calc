@@ -28,8 +28,13 @@ create_disk_image() {
         "$STAGING_DIR"
 }
 
+remove_staging_folder() {
+    rm -rf "$STAGING_DIR"
+}
+
 VERSION="$(sh Scripts/generate_version.sh)"
 DMG_FILE="$BUILD_DIR/$DMG_NAME-$VERSION.dmg"
 
 stage_app_folder
 create_disk_image
+remove_staging_folder
