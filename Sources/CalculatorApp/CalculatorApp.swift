@@ -6,7 +6,7 @@ struct CalculatorApp: App {
     @NSApplicationDelegateAdaptor(AppActivationDelegate.self) var activationDelegate
 
     var body: some Scene {
-        Window("Calculator", id: "calculator") {
+        Window("Frutiger Calc", id: "calculator") {
             KeypadView()
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .glassEffect(.clear, in: .rect(cornerRadius: 28))
@@ -17,7 +17,28 @@ struct CalculatorApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About Frutiger Calc") {
+                    showAboutPanel()
+                }
+            }
+        }
     }
+}
+
+@MainActor
+func showAboutPanel() {
+    let application = NSApplication.shared
+
+    let panelOptions: [NSApplication.AboutPanelOptionKey: Any] = [
+        .applicationName: "Frutiger Calc",
+        .applicationVersion: appVersion,
+        .version: ""
+    ]
+
+    application.orderFrontStandardAboutPanel(options: panelOptions)
+    application.activate()
 }
 
 final class AppActivationDelegate: NSObject, NSApplicationDelegate {

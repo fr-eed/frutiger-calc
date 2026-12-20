@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-APP_NAME="Calculator"
+APP_NAME="Frutiger Calc"
 BUILD_DIR="build"
 APP_DIR="$BUILD_DIR/$APP_NAME.app"
 ICON_PNG="$BUILD_DIR/AppIcon.png"
@@ -23,24 +23,31 @@ assemble_bundle_folders() {
     cp ".build/release/CalculatorApp" "$APP_DIR/Contents/MacOS/$APP_NAME"
 }
 
+read_plain_version() {
+    full_version="$(sh Scripts/generate_version.sh)"
+    unprefixed_version="${full_version#v}"
+
+    PLAIN_VERSION="${unprefixed_version%%-*}"
+}
+
 write_info_plist() {
-    cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
+    cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Calculator</string>
+    <string>$APP_NAME</string>
     <key>CFBundleExecutable</key>
-    <string>Calculator</string>
+    <string>$APP_NAME</string>
     <key>CFBundleIdentifier</key>
-    <string>com.example.Calculator</string>
+    <string>com.example.FrutigerCalc</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>$PLAIN_VERSION</string>
     <key>LSMinimumSystemVersion</key>
     <string>26.0</string>
     <key>NSHighResolutionCapable</key>
@@ -72,6 +79,7 @@ sign_bundle() {
     codesign --force --sign - "$APP_DIR"
 }
 
+read_plain_version
 build_release_binary
 assemble_bundle_folders
 write_info_plist
