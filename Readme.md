@@ -2,7 +2,7 @@
 
 A calculator with a style of Frutiger Aero for macOS. Uses Liquid Glass.
 
-<img src=".github/demo.png" alt="Frutiger Calc" width="300">
+<img src=".github/demo.png" alt="Frutiger Calc">
 
 ## Download
 
