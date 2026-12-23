@@ -24,10 +24,7 @@ assemble_bundle_folders() {
 }
 
 read_plain_version() {
-    full_version="$(sh Scripts/generate_version.sh)"
-    unprefixed_version="${full_version#v}"
-
-    PLAIN_VERSION="${unprefixed_version%%-*}"
+    PLAIN_VERSION="$(sh Scripts/read_plain_version.sh)"
 }
 
 write_info_plist() {

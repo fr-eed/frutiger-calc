@@ -14,6 +14,13 @@ let package = Package(
         .executableTarget(
             name: "CalculatorApp",
             dependencies: ["CalculatorEngine"]
+        ),
+        .testTarget(
+            name: "CalculatorEngineTests",
+            dependencies: ["CalculatorEngine"]
+        ),
+        .testTarget(
+            name: "ScriptTests"
         )
     ]
 )

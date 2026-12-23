@@ -16,12 +16,12 @@ public struct CalculatorEngine: Sendable {
         for (index, operandText) in operandTexts.enumerated() {
             let operatorSymbol = operators[index].symbol
 
-            line += operandText
+            line += CalculatorEngine.shortenOperandText(operandText)
             line += operatorSymbol
         }
 
         if entryPhase != .afterOperator {
-            line += entryText
+            line += CalculatorEngine.shortenOperandText(entryText)
         }
 
         return line
@@ -208,14 +208,72 @@ public struct CalculatorEngine: Sendable {
     }
 
     static func formatDisplayText(_ value: Decimal) -> String {
+        let roundedValue = roundToEightPlaces(value)
+
+        return roundedValue.description
+    }
+
+    static func roundToEightPlaces(_ value: Decimal) -> Decimal {
         var unroundedValue = value
         var roundedValue = Decimal()
 
         NSDecimalRound(&roundedValue, &unroundedValue, 8, .plain)
 
-        return roundedValue.description
+        return roundedValue
+    }
+
+    static func shortenOperandText(_ operandText: String) -> String {
+        let isPercent = operandText.hasSuffix("%")
+        let numberText = isPercent ? String(operandText.dropLast()) : operandText
+        let percentSuffix = isPercent ? "%" : ""
+
+        if numberText.count <= longestPlainNumberLength {
+            return operandText
+        }
+
+        guard let value = Decimal(string: numberText) else {
+            return operandText
+        }
+
+        let exponentText = formatExponentText(value)
+
+        return exponentText + percentSuffix
+    }
+
+    static func formatExponentText(_ value: Decimal) -> String {
+        if value == 0 {
+            return "0"
+        }
+
+        var mantissa = value.magnitude
+        var exponent = 0
+
+        while mantissa >= 10 {
+            mantissa /= 10
+            exponent += 1
+        }
+
+        while mantissa < 1 {
+            mantissa *= 10
+            exponent -= 1
+        }
+
+        var roundedMantissa = roundToEightPlaces(mantissa)
+
+        if roundedMantissa >= 10 {
+            roundedMantissa /= 10
+            exponent += 1
+        }
+
+        let valueSign = value < 0 ? "-" : ""
+        let exponentSign = exponent < 0 ? "-" : "+"
+        let exponentDigits = String(exponent.magnitude)
+
+        return valueSign + roundedMantissa.description + "E" + exponentSign + exponentDigits
     }
 }
+
+let longestPlainNumberLength = 20
 
 enum EntryPhase: Sendable {
     case typing

@@ -50,18 +50,39 @@ struct DisplayLine: View {
     var body: some View {
         let rowHeight = fontSize * 1.2
         let textOpacity = isDimmed ? 0.6 : 1.0
+        let smallestFontSize = fontSize * smallestTextScale
 
+        ViewThatFits(in: .horizontal) {
+            makeLineText(fontSize: smallestFontSize)
+                .fixedSize()
+                .hidden()
+                .frame(maxWidth: .infinity, minHeight: rowHeight)
+                .overlay(alignment: .trailing) {
+                    makeLineText(fontSize: fontSize)
+                        .minimumScaleFactor(smallestTextScale)
+                }
+
+            ScrollView(.horizontal) {
+                makeLineText(fontSize: smallestFontSize)
+                    .fixedSize()
+            }
+            .scrollIndicators(.hidden)
+            .defaultScrollAnchor(.trailing)
+        }
+        .opacity(textOpacity)
+        .frame(height: rowHeight)
+        .padding(.horizontal, 8)
+    }
+
+    func makeLineText(fontSize: CGFloat) -> some View {
         Text(text)
             .font(.system(size: fontSize, weight: .light, design: .rounded))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.4)
-            .opacity(textOpacity)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .frame(height: rowHeight)
-            .padding(.horizontal, 8)
     }
 }
+
+let smallestTextScale: CGFloat = 0.4
 
 func makeKeyLabel(for key: CalculatorKey) -> String {
     switch key {
